@@ -87,6 +87,7 @@ python train.py --data_dir dataset --img_size 64 --base_channels 16 --batch_size
 - `--lr`: Set learning rate (default: 3e-4)
 - `--device`: Set device (default: cuda)
 
+
 ## Generating Images
 
 To generate new images from random noise using a trained model:
@@ -100,6 +101,21 @@ Additional options:
 - `--batch_size`: Batch size for generation (default: 4)
 - `--save_grid`: Save images as a grid as well as individually
 - `--output_dir`: Directory to save generated images (default: "generated")
+
+
+### Training Progress Visualization
+
+To visually compare outputs from different training epochs, you can generate a grid image:
+
+```bash
+python generate_grid_from_checkpoints.py --checkpoints_dir checkpoints --output_dir generated --img_size 256 --timesteps 100
+```
+
+Example training progress (epochs 399, 739, 1359, 1739):
+
+![Training Progress](image.png)
+
+This grid shows how the model's outputs evolve as training progresses.
 
 
 ## Model Details
