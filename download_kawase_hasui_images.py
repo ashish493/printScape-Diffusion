@@ -4,7 +4,7 @@ import requests
 from bs4 import BeautifulSoup
 from time import sleep
 
-BASE_URL = "https://ukiyo-e.org/artist/tsuchiya-koitsu"
+BASE_URL = "https://ukiyo-e.org/artist/shotei-takahashi"
 IMG_DIR = "downloaded_images"
 
 os.makedirs(IMG_DIR, exist_ok=True)
@@ -12,7 +12,7 @@ os.makedirs(IMG_DIR, exist_ok=True)
 
 # There are 600+ images, 100 per page (adjust as needed)
 IMAGES_PER_PAGE = 100
-TOTAL_IMAGES = 1701  # Adjust if you know the exact number
+TOTAL_IMAGES = 482  # Adjust if you know the exact number
 STARTS = list(range(0, TOTAL_IMAGES, IMAGES_PER_PAGE))
 
 img_url_pattern = re.compile(r'https://ukiyo-e.org/image/[^\)\s]+')

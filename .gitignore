@@ -1,0 +1,38 @@
+# Ignore downloaded and processed images
+downloaded_images/
+dataset/
+generated/
+samples/
+batch_generated_folder/
+dataset_256/
+
+# Ignore Python bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Ignore PyTorch checkpoints
+checkpoints/
+*.pt
+*.pth
+
+# Ignore system files
+.DS_Store
+Thumbs.db
+
+# Ignore logs
+*.log
+
+# Ignore virtual environment
+venv/
+env/
+.env/
+
+# Ignore IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+*.ipynb
+*.zip
