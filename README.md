@@ -1,6 +1,13 @@
 # PrintScape Diffusion
 
-A diffusion model for generating artwork in the style of Kawase Hasui prints.
+A diffusion model, trained from scratch, that generates artwork in the style of Kawase Hasui's woodblock prints.
+
+## Dataset
+
+- **Source:** prints scraped from the [ukiyo-e.org artist page](https://ukiyo-e.org/artist/shotei-takahashi) used in `download_kawase_hasui_images.py` (`BASE_URL`). The script walks the listing pages up to `TOTAL_IMAGES = 482`, so the training set is **about 480 images**.
+- **Unlabeled:** the model is unconditional (no classes or captions); it learns the style from the images alone.
+- **Preprocessing:** `prepare_dataset.py` converts each print to RGB and resizes it to a square (64, 96 or 256 px). No augmentation is applied.
+- Downloaded and processed images are not committed (see `.gitignore`).
 
 ## Project Structure
 
@@ -13,7 +20,9 @@ printScape-Diffusion/
 ├── diffusion.py                      # Diffusion process implementation (DDIM)
 ├── dataset.py                        # Dataset class for loading images
 ├── train.py                          # Training script
-├── generate.py                       # Inference script to generate new images
+├── generate.py                       # Inference script (optional FID score)
+├── generate_grid_from_checkpoints.py # Compare samples across checkpoints
+├── preprocess_images_for_fid.py      # Resize real/generated images for FID
 │
 ├── downloaded_images/                # Raw downloaded images
 ├── dataset/                          # Processed dataset (created by prepare_dataset.py)
@@ -30,6 +39,12 @@ printScape-Diffusion/
 pip install -r requirements.txt
 ```
 
+The download script also needs `requests` and `beautifulsoup4`, and the optional FID score needs `pytorch-fid`:
+
+```bash
+pip install requests beautifulsoup4 pytorch-fid
+```
+
 
 2. Download Kawase Hasui images using the provided script:
 
@@ -39,10 +54,11 @@ python download_kawase_hasui_images.py --output_dir downloaded_images
 
 This will save the raw images to the `downloaded_images/` folder.
 
-3. Process the downloaded images to create the training dataset:
+3. Process the downloaded images to create the training dataset. The default is 96x96 into `dataset/`; for the 256x256 workflow write to `dataset_256/`:
 
 ```bash
-python prepare_dataset.py
+python prepare_dataset.py                                   # 96x96 -> dataset/
+python prepare_dataset.py --img_size 256 --dst_dir dataset_256   # 256x256 -> dataset_256/
 ```
 
 
@@ -86,6 +102,9 @@ python train.py --data_dir dataset --img_size 64 --base_channels 16 --batch_size
 - `--base_channels`: Set base channels for UNet (16 for low-res, 24 for high-res)
 - `--lr`: Set learning rate (default: 3e-4)
 - `--device`: Set device (default: cuda)
+- `--epochs`: Number of training epochs (default: 500)
+- `--save_every`: Save a checkpoint every N epochs (default: 100)
+- `--generate_samples`: Save sample images during training
 
 
 ## Generating Images
@@ -101,6 +120,17 @@ Additional options:
 - `--batch_size`: Batch size for generation (default: 4)
 - `--save_grid`: Save images as a grid as well as individually
 - `--output_dir`: Directory to save generated images (default: "generated")
+- `--img_size`: Size of the generated images (default: 256)
+- `--fid`: Compute an FID score between the generated images and the real ones (needs `pytorch-fid`)
+- `--dataset_dir`: Real images used for FID (default: "dataset_256")
+
+### FID score
+
+```bash
+python generate.py --checkpoint checkpoints/latest.pt --num_images 480 --fid --dataset_dir dataset_256
+```
+
+With only about 480 training images, FID is noisy; generate at least as many images as the training set when computing it.
 
 
 ### Training Progress Visualization
@@ -126,7 +156,8 @@ This grid shows how the model's outputs evolve as training progresses.
 - Sinusoidal time embeddings
 - DDIM (Denoising Diffusion Implicit Models) sampling for faster generation
 - Mixed precision and gradient accumulation for memory efficiency
-- Trained on images of Kawase Hasui's artwork
+- Trained on about 480 unlabeled images of Kawase Hasui's artwork
+- Checkpoints trained on TPU can be loaded on CPU/GPU by `generate.py`
 
 ### Memory Optimization Techniques
 
